@@ -132,11 +132,14 @@ input,textarea,select{font-size:16px}
 .modal .btn.sec{margin-top:8px}
 .ov2{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:49;opacity:0;pointer-events:none;transition:opacity .2s}
 .ov2.on{opacity:1;pointer-events:auto}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:.25s;z-index:60;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:1;transform:translateX(-50%)}
 </style>
 </head>
 <body>
 <h1>🎾 Diario de Pádel <span id="ver" class="ver"></span></h1>
 <div id="status"></div>
+<div class="toast" id="toast"></div>
 <div class="ov2" id="ov2"></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
 
@@ -633,19 +636,20 @@ function renderCfg(){
   var m=$('#v-cfg'); m.onclick=function(e){var b=e.target.closest('[data-a]'); if(b) cfgAct(b.dataset.a,b.dataset.v)};
   $('#upd').onclick=function(){buscarVersion(true)}; $('#bk').onclick=exportar; $('#rf').onchange=importar;
 }
-var VERSION='v26';
+var VERSION='v27';
 // ---------- aviso de nueva versión ----------
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},2600)}
 function vnum(v){return parseInt(String(v).replace(/\D/g,''),10)||0}
 var lastCheck=0, skipV='';
 function buscarVersion(manual){
   if(!manual&&(Date.now()-lastCheck<60000||location.protocol==='file:'))return;
   lastCheck=Date.now();
-  if(manual)status('Buscando actualizaciones…','ok');
+  if(manual)toast('Buscando actualizaciones…');
   fetch('./index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){
     var m=t.match(/var VERSION='(v\d+)'/); if(!m)throw new Error('sin versión');
     var nueva=m[1];
-    if(vnum(nueva)>vnum(VERSION)){ if(manual)status('',''); if(manual||skipV!==nueva)mostrarModal(nueva) }
-    else if(manual)status('✅ Ya tienes la última versión ('+VERSION+' beta)','ok');
+    if(vnum(nueva)>vnum(VERSION)){ if(manual||skipV!==nueva)mostrarModal(nueva) }
+    else if(manual)toast('✅ Ya tienes la última versión ('+VERSION+' beta)');
   }).catch(function(){ if(manual)actualizar() });
 }
 function mostrarModal(nueva){

@@ -648,7 +648,7 @@ function renderCfg(){
   var m=$('#v-cfg'); m.onclick=function(e){var b=e.target.closest('[data-a]'); if(b) cfgAct(b.dataset.a,b.dataset.v)};
   $('#upd').onclick=function(){buscarVersion(true)}; $('#bk').onclick=exportar; $('#rf').onchange=importar;
 }
-var VERSION='v36';
+var VERSION='v37';
 function nice(v){var n=vnum(v)-35;return n<=0?'1.0':'1.0.'+n}
 // ---------- aviso de nueva versión ----------
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},2600)}
@@ -687,7 +687,7 @@ function exportar(){
   var file=new File([data],'padel-diario.json',{type:'application/json'});
   function done(){LS.set('padel_backup',{n:rows.length,t:new Date().toLocaleString('es-ES')});status('','');load();}
   if(navigator.canShare&&navigator.canShare({files:[file]})){
-    navigator.share({files:[file],title:'Copia Diario de Pádel'}).then(done).catch(function(){});
+    navigator.share({files:[file]}).then(done).catch(function(){});
   } else {
     var a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();done();
   }

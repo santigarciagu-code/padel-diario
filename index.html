@@ -162,7 +162,6 @@ input,textarea,select{font-size:16px}
 
 <nav>
   <button data-v="home" class="on"><b>🏠</b>Inicio</button>
-  <button data-v="new"><b>➕</b>Nuevo</button>
   <button data-v="hist"><b>📒</b>Historial</button>
   <button data-v="rep"><b>📊</b>Informes</button>
   <button data-v="cfg"><b>⚙️</b>Ajustes</button>
@@ -243,7 +242,7 @@ function init(){
 // ---------- vistas ----------
 function show(v){
   ['home','new','hist','rep','cfg'].forEach(function(x){$('#v-'+x).classList.toggle('hide',x!==v)});
-  document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
+  document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===(v==='new'?'home':v))});
   render();
 }
 document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){ show(b.dataset.v)}});
@@ -649,7 +648,7 @@ function renderCfg(){
   var m=$('#v-cfg'); m.onclick=function(e){var b=e.target.closest('[data-a]'); if(b) cfgAct(b.dataset.a,b.dataset.v)};
   $('#upd').onclick=function(){buscarVersion(true)}; $('#bk').onclick=exportar; $('#rf').onchange=importar;
 }
-var VERSION='v33';
+var VERSION='v34';
 // ---------- aviso de nueva versión ----------
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},2600)}
 function vnum(v){return parseInt(String(v).replace(/\D/g,''),10)||0}

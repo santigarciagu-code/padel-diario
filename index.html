@@ -649,7 +649,7 @@ function renderCfg(){
   var m=$('#v-cfg'); m.onclick=function(e){var b=e.target.closest('[data-a]'); if(b) cfgAct(b.dataset.a,b.dataset.v)};
   $('#upd').onclick=function(){buscarVersion(true)}; $('#bk').onclick=exportar; $('#rf').onchange=importar;
 }
-var VERSION='v28';
+var VERSION='v29';
 // ---------- aviso de nueva versión ----------
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},2600)}
 function vnum(v){return parseInt(String(v).replace(/\D/g,''),10)||0}
@@ -721,6 +721,8 @@ function renderHome(){
   var cw=0; for(var q=gs.length-1;q>=0&&gs[q].resultado==='Victoria';q--) cw++;
   var mesK=isoOf(new Date()).slice(0,7);
   var mesN=rows.filter(function(r){return String(r.fecha).slice(0,7)===mesK}).length;
+  var mesMin=rows.filter(function(r){return String(r.fecha).slice(0,7)===mesK}).reduce(function(a,r){return a+(+r.duracion||0)},0);
+  var mesH=(Math.round(mesMin/6)/10).toString().replace('.',',')+' h';
   var l=lastRow();
   var sub=l?('Tu última sesión fue '+hace(l.fecha)+'.'):'Registra tu primera sesión para empezar tu diario.';
   var h='<div class="hero"><div class="hi">'+saludo()+' 👋</div><div class="hs">'+sub+'</div>'+
@@ -733,7 +735,7 @@ function renderHome(){
     var msg=cur>=G?'🎉 ¡Objetivo de la semana cumplido!':(cur===0?'Todavía no has registrado nada esta semana.':'Te falta'+(G-cur===1?' 1 sesión':' '+(G-cur)+' sesiones')+' para tu objetivo.');
     h+='<div class="card"><h3>🎯 Esta semana: '+cur+' de '+G+'</h3><div class="seg">'+segs+'</div><div class="sub" style="margin:0">'+msg+'</div></div>';
     var tile=function(big,lab){return '<div class="kpi"><b>'+big+'</b><span>'+lab+'</span></div>'};
-    h+='<div class="kpis">'+tile(mesN,'este mes')+tile(pct,'victorias')+tile(cw?'🔥 '+cw:'0','racha')+'</div>';
+    h+='<div class="kpis" style="grid-template-columns:repeat(2,1fr)">'+tile(mesN,'sesiones este mes')+tile(mesH,'horas este mes')+tile(pct,'victorias')+tile(cw?'🔥 '+cw:'0','racha')+'</div>';
     var ult=rows.slice().sort(function(a,b){return String(b.fecha).localeCompare(String(a.fecha))||((b.id||0)-(a.id||0))}).slice(0,3);
     h+='<div class="card"><h3>Últimas sesiones</h3>'+ult.map(function(r){
       var t=r.tipo==='Entrenamiento';

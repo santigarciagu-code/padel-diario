@@ -639,7 +639,7 @@ function cfgAct(a,v){
 function renderCfg(){
   var lb=LS.get('padel_backup',{n:0,t:''});
   $('#v-cfg').innerHTML=palasCfgHtml()+'<div class="card"><h3>📁 Copia en tu móvil</h3>'+
-    '<div class="sub">Guarda un archivo con todo tu historial y tus palas en la app <b>Archivos</b> del iPhone. Es tu garantía de que nunca pierdes nada.</div>'+
+    '<div class="sub">Guarda un archivo con todo tu historial y tus palas en la app <b>Archivos</b> del iPhone. Siempre se llama <b>padel-diario.json</b>: al guardar en la misma carpeta, elige <b>Reemplazar</b> y no se acumulan archivos. Es tu garantía de que nunca pierdes nada.</div>'+
     '<button class="btn" id="bk">Guardar copia en Archivos</button>'+
     '<div class="sub" style="margin-top:8px">'+(lb.t?'Última copia: '+esc(lb.t)+' ('+lb.n+' partidos)':'Todavía no hay copia.')+'</div></div>'+
     '<div class="card"><h3>♻️ Restaurar copia</h3><div class="sub">Elige un archivo <b>padel-diario.json</b>. Se añaden los partidos y palas que falten.</div>'+
@@ -648,7 +648,7 @@ function renderCfg(){
   var m=$('#v-cfg'); m.onclick=function(e){var b=e.target.closest('[data-a]'); if(b) cfgAct(b.dataset.a,b.dataset.v)};
   $('#upd').onclick=function(){buscarVersion(true)}; $('#bk').onclick=exportar; $('#rf').onchange=importar;
 }
-var VERSION='v35';
+var VERSION='v36';
 function nice(v){var n=vnum(v)-35;return n<=0?'1.0':'1.0.'+n}
 // ---------- aviso de nueva versión ----------
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},2600)}
@@ -684,8 +684,7 @@ function actualizar(){
 }
 function exportar(){
   var data=JSON.stringify({app:'padel-diario',version:2,objetivo:getGoal(),partidos:rows.map(function(r){var o=Object.assign({},r);delete o.row;return o}),palas:misPalas.map(function(p){return {nombre:p.nombre,forma:p.forma,activa:p.activa!==false}})},null,1);
-  var stamp=new Date().toISOString().slice(0,10);
-  var file=new File([data],'padel-diario-'+stamp+'.json',{type:'application/json'});
+  var file=new File([data],'padel-diario.json',{type:'application/json'});
   function done(){LS.set('padel_backup',{n:rows.length,t:new Date().toLocaleString('es-ES')});status('','');load();}
   if(navigator.canShare&&navigator.canShare({files:[file]})){
     navigator.share({files:[file],title:'Copia Diario de Pádel'}).then(done).catch(function(){});

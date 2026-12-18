@@ -172,8 +172,8 @@ input,textarea,select{font-size:16px}
 
 <nav>
   <button data-v="home" class="on"><b>🏠</b>Inicio</button>
-  <button data-v="hist"><b>📒</b>Historial</button>
   <button data-v="rep"><b>📊</b>Informes</button>
+  <button data-v="hist"><b>📒</b>Historial</button>
   <button data-v="cfg"><b>⚙️</b>Ajustes</button>
 </nav>
 
@@ -658,7 +658,7 @@ function renderCfg(){
   var m=$('#v-cfg'); m.onclick=function(e){var b=e.target.closest('[data-a]'); if(b) cfgAct(b.dataset.a,b.dataset.v)};
   $('#upd').onclick=function(){buscarVersion(true)}; $('#bk').onclick=exportar; $('#rf').onchange=importar;
 }
-var VERSION='v39';
+var VERSION='v40';
 function nice(v){var n=vnum(v)-35;return n<=0?'1.0':'1.0.'+n}
 // ---------- aviso de nueva versión ----------
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},2600)}

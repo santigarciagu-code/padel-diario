@@ -578,11 +578,10 @@ function renderRep(){
   var tr=rows.length-g.length;
   var hrs=rows.reduce(function(a,r){return a+(+r.duracion||0)},0)/60;
   var h='<div class="kpis"><div class="kpi"><b>'+g.length+'</b><span>partidos</span></div><div class="kpi"><b>'+(g.length?Math.round(100*w/g.length):0)+'%</b><span>victorias</span></div><div class="kpi"><b>'+hrs.toFixed(1)+'</b><span>horas</span></div></div>'+
-    constanciaHtml(g)+palasHtml(g)+entrenoHtml()+'<div class="card"><h3>% victorias por forma de pala</h3><canvas id="c1"></canvas></div>'+
+    palasHtml(g)+entrenoHtml()+'<div class="card"><h3>% victorias por forma de pala</h3><canvas id="c1"></canvas></div>'+
     
     mesesHtml();
   $('#v-rep').innerHTML=h;
-  $('#v-rep').onclick=function(e){var b=e.target.closest('[data-g]'); if(b){setGoal(getGoal()+(+b.dataset.g)); renderRep();}};
   if(!rows.length||typeof Chart==='undefined') return;
   var ink=getComputedStyle(document.body).color;
   Chart.defaults.color=ink;
@@ -640,17 +639,18 @@ function cfgAct(a,v){
 }
 function renderCfg(){
   var lb=LS.get('padel_backup',{n:0,t:''});
-  $('#v-cfg').innerHTML=palasCfgHtml()+'<div class="card"><h3>📁 Copia en tu móvil</h3>'+
+  $('#v-cfg').innerHTML=palasCfgHtml()+'<div class="card"><h3>🎯 Objetivo semanal</h3><div class="stp"><button data-g="-1" aria-label="Menos">−</button><div><b>'+getGoal()+'</b>sesiones por semana</div><button data-g="1" aria-label="Más">+</button></div></div>'+'<div class="card"><h3>📁 Copia en tu móvil</h3>'+
     '<div class="sub">Guarda un archivo con todo tu historial y tus palas en la app <b>Archivos</b> del iPhone. Es tu garantía de que nunca pierdes nada.</div>'+
     '<button class="btn" id="bk">Guardar copia en Archivos</button>'+
     '<div class="sub" style="margin-top:8px">'+(lb.t?'Última copia: '+esc(lb.t)+' ('+lb.n+' partidos)':'Todavía no hay copia.')+'</div></div>'+
     '<div class="card"><h3>♻️ Restaurar copia</h3><div class="sub">Elige un archivo <b>padel-diario.json</b>. Se añaden los partidos y palas que falten.</div>'+
     '<input type="file" id="rf" accept=".json,application/json"></div>'+
     '<div class="card"><h3>Estado</h3><div class="sub">Versión de la app: '+VERSION+' beta<br>Partidos guardados: '+rows.length+'<br>Almacenamiento permanente: '+(persisted===true?'sí ✅':persisted===false?'no concedido (usa la copia)':'comprobando…')+'</div><button class="btn sec" id="upd">Actualizar la app</button><div class="sub" style="margin-top:6px">Descarga la última versión. Tus partidos y palas no se tocan.</div></div>';
-  var m=$('#v-cfg'); m.onclick=function(e){var b=e.target.closest('[data-a]'); if(b) cfgAct(b.dataset.a,b.dataset.v)};
+  var m=$('#v-cfg'); m.onclick=function(e){var g=e.target.closest('[data-g]'); if(g){setGoal(getGoal()+(+g.dataset.g)); render(); return}
+    var b=e.target.closest('[data-a]'); if(b) cfgAct(b.dataset.a,b.dataset.v)};
   $('#upd').onclick=function(){buscarVersion(true)}; $('#bk').onclick=exportar; $('#rf').onchange=importar;
 }
-var VERSION='v31';
+var VERSION='v32';
 // ---------- aviso de nueva versión ----------
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},2600)}
 function vnum(v){return parseInt(String(v).replace(/\D/g,''),10)||0}

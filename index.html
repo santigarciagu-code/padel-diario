@@ -639,18 +639,17 @@ function cfgAct(a,v){
 }
 function renderCfg(){
   var lb=LS.get('padel_backup',{n:0,t:''});
-  $('#v-cfg').innerHTML=palasCfgHtml()+'<div class="card"><h3>🎯 Objetivo semanal</h3><div class="stp"><button data-g="-1" aria-label="Menos">−</button><div><b>'+getGoal()+'</b>sesiones por semana</div><button data-g="1" aria-label="Más">+</button></div></div>'+'<div class="card"><h3>📁 Copia en tu móvil</h3>'+
+  $('#v-cfg').innerHTML=palasCfgHtml()+'<div class="card"><h3>📁 Copia en tu móvil</h3>'+
     '<div class="sub">Guarda un archivo con todo tu historial y tus palas en la app <b>Archivos</b> del iPhone. Es tu garantía de que nunca pierdes nada.</div>'+
     '<button class="btn" id="bk">Guardar copia en Archivos</button>'+
     '<div class="sub" style="margin-top:8px">'+(lb.t?'Última copia: '+esc(lb.t)+' ('+lb.n+' partidos)':'Todavía no hay copia.')+'</div></div>'+
     '<div class="card"><h3>♻️ Restaurar copia</h3><div class="sub">Elige un archivo <b>padel-diario.json</b>. Se añaden los partidos y palas que falten.</div>'+
     '<input type="file" id="rf" accept=".json,application/json"></div>'+
     '<div class="card"><h3>Estado</h3><div class="sub">Versión de la app: '+VERSION+' beta<br>Partidos guardados: '+rows.length+'<br>Almacenamiento permanente: '+(persisted===true?'sí ✅':persisted===false?'no concedido (usa la copia)':'comprobando…')+'</div><button class="btn sec" id="upd">Actualizar la app</button><div class="sub" style="margin-top:6px">Descarga la última versión. Tus partidos y palas no se tocan.</div></div>';
-  var m=$('#v-cfg'); m.onclick=function(e){var g=e.target.closest('[data-g]'); if(g){setGoal(getGoal()+(+g.dataset.g)); render(); return}
-    var b=e.target.closest('[data-a]'); if(b) cfgAct(b.dataset.a,b.dataset.v)};
+  var m=$('#v-cfg'); m.onclick=function(e){var b=e.target.closest('[data-a]'); if(b) cfgAct(b.dataset.a,b.dataset.v)};
   $('#upd').onclick=function(){buscarVersion(true)}; $('#bk').onclick=exportar; $('#rf').onchange=importar;
 }
-var VERSION='v32';
+var VERSION='v33';
 // ---------- aviso de nueva versión ----------
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},2600)}
 function vnum(v){return parseInt(String(v).replace(/\D/g,''),10)||0}
@@ -741,7 +740,8 @@ function renderHome(){
   } else {
     var segs=''; for(var k=0;k<Math.max(G,cur);k++) segs+='<i class="'+(k<cur?'on':'')+'"></i>';
     var msg=cur>=G?'🎉 ¡Objetivo de la semana cumplido!':(cur===0?'Todavía no has registrado nada esta semana.':'Te falta'+(G-cur===1?' 1 sesión':' '+(G-cur)+' sesiones')+' para tu objetivo.');
-    h+='<div class="card"><h3>🎯 Esta semana: '+cur+' de '+G+'</h3><div class="seg">'+segs+'</div><div class="sub" style="margin:0">'+msg+'</div></div>';
+    h+='<div class="card"><h3>🎯 Esta semana: '+cur+' de '+G+'</h3><div class="seg">'+segs+'</div><div class="sub" style="margin:0">'+msg+'</div>'+
+      '<div class="stp" style="margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)"><button data-g="-1" aria-label="Menos">−</button><div style="font-size:13px">Objetivo semanal<b style="font-size:24px">'+G+'</b>sesiones por semana</div><button data-g="1" aria-label="Más">+</button></div></div>';
     var tile=function(big,lab,ref){return '<div class="kpi"><b>'+big+'</b><span>'+lab+'</span>'+(ref!==undefined?'<small class="kref">'+prevN+': '+ref+'</small>':'')+'</div>'};
     h+='<div class="kpis" style="grid-template-columns:repeat(2,1fr)">'+tile(mesN,'sesiones este mes',rp.length)+tile(mesH,'horas este mes',pH)+tile(pct,'victorias del mes',pPct)+tile(cw?'🔥 '+cw:'0','racha del mes',pRacha)+'</div>';
     var ult=rows.slice().sort(function(a,b){return String(b.fecha).localeCompare(String(a.fecha))||((b.id||0)-(a.id||0))}).slice(0,3);
@@ -754,6 +754,7 @@ function renderHome(){
   }
   var el=$('#v-home'); el.innerHTML=h;
   el.onclick=function(e){
+    var gb=e.target.closest('[data-g]'); if(gb){setGoal(getGoal()+(+gb.dataset.g)); renderHome(); return}
     var b=e.target.closest('[data-a]'); if(!b)return; var a=b.dataset.a,v=b.dataset.v;
     if(a==='hnew'){editRow=null;f=blank();resetWiz();status('','');show('new');return}
     if(a==='hrep'){editRow=null;act('repeat');show('new');return}

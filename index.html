@@ -577,9 +577,7 @@ function renderRep(){
   var tr=rows.length-g.length;
   var hrs=rows.reduce(function(a,r){return a+(+r.duracion||0)},0)/60;
   var h='<div class="kpis"><div class="kpi"><b>'+g.length+'</b><span>partidos</span></div><div class="kpi"><b>'+(g.length?Math.round(100*w/g.length):0)+'%</b><span>victorias</span></div><div class="kpi"><b>'+hrs.toFixed(1)+'</b><span>horas</span></div></div>'+
-    palasHtml(g)+entrenoHtml()+'<div class="card"><h3>% victorias por forma de pala</h3><canvas id="c1"></canvas></div>'+
-    
-    mesesHtml();
+    mesesHtml()+palasHtml(g)+entrenoHtml()+'<div class="card"><h3>% victorias por forma de pala</h3><canvas id="c1"></canvas></div>';
   $('#v-rep').innerHTML=h;
   if(!rows.length||typeof Chart==='undefined') return;
   var ink=getComputedStyle(document.body).color;
@@ -648,7 +646,7 @@ function renderCfg(){
   var m=$('#v-cfg'); m.onclick=function(e){var b=e.target.closest('[data-a]'); if(b) cfgAct(b.dataset.a,b.dataset.v)};
   $('#upd').onclick=function(){buscarVersion(true)}; $('#bk').onclick=exportar; $('#rf').onchange=importar;
 }
-var VERSION='v37';
+var VERSION='v38';
 function nice(v){var n=vnum(v)-35;return n<=0?'1.0':'1.0.'+n}
 // ---------- aviso de nueva versión ----------
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},2600)}

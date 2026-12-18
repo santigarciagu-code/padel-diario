@@ -232,7 +232,7 @@ function load(){
   });
 }
 function init(){
-  var vv=document.getElementById('ver'); if(vv) vv.textContent=VERSION+' beta';
+  var vv=document.getElementById('ver'); if(vv) vv.textContent=nice(VERSION);
   dbOpen().then(function(){
     if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().then(function(p){persisted=p;render()})}
     return load();
@@ -644,11 +644,12 @@ function renderCfg(){
     '<div class="sub" style="margin-top:8px">'+(lb.t?'Última copia: '+esc(lb.t)+' ('+lb.n+' partidos)':'Todavía no hay copia.')+'</div></div>'+
     '<div class="card"><h3>♻️ Restaurar copia</h3><div class="sub">Elige un archivo <b>padel-diario.json</b>. Se añaden los partidos y palas que falten.</div>'+
     '<input type="file" id="rf" accept=".json,application/json"></div>'+
-    '<div class="card"><h3>Estado</h3><div class="sub">Versión de la app: '+VERSION+' beta<br>Partidos guardados: '+rows.length+'<br>Almacenamiento permanente: '+(persisted===true?'sí ✅':persisted===false?'no concedido (usa la copia)':'comprobando…')+'</div><button class="btn sec" id="upd">Actualizar la app</button><div class="sub" style="margin-top:6px">Descarga la última versión. Tus partidos y palas no se tocan.</div></div>';
+    '<div class="card"><h3>Estado</h3><div class="sub">Versión de la app: '+nice(VERSION)+'<br>Partidos guardados: '+rows.length+'<br>Almacenamiento permanente: '+(persisted===true?'sí ✅':persisted===false?'no concedido (usa la copia)':'comprobando…')+'</div><button class="btn sec" id="upd">Actualizar la app</button><div class="sub" style="margin-top:6px">Descarga la última versión. Tus partidos y palas no se tocan.</div></div>';
   var m=$('#v-cfg'); m.onclick=function(e){var b=e.target.closest('[data-a]'); if(b) cfgAct(b.dataset.a,b.dataset.v)};
   $('#upd').onclick=function(){buscarVersion(true)}; $('#bk').onclick=exportar; $('#rf').onchange=importar;
 }
-var VERSION='v34';
+var VERSION='v35';
+function nice(v){var n=vnum(v)-35;return n<=0?'1.0':'1.0.'+n}
 // ---------- aviso de nueva versión ----------
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},2600)}
 function vnum(v){return parseInt(String(v).replace(/\D/g,''),10)||0}
@@ -661,12 +662,12 @@ function buscarVersion(manual){
     var m=t.match(/var VERSION='(v\d+)'/); if(!m)throw new Error('sin versión');
     var nueva=m[1];
     if(vnum(nueva)>vnum(VERSION)){ if(manual||skipV!==nueva)mostrarModal(nueva) }
-    else if(manual)toast('✅ Ya tienes la última versión ('+VERSION+' beta)');
+    else if(manual)toast('✅ Ya tienes la última versión ('+nice(VERSION)+')');
   }).catch(function(){ if(manual)actualizar() });
 }
 function mostrarModal(nueva){
   var m=document.getElementById('modal');
-  m.innerHTML='<div class="mi">🎾</div><b class="t">Nueva versión disponible</b><p>Tienes la <b>'+esc(VERSION)+'</b> y ya está lista la <b>'+esc(nueva)+'</b>.<br>Tus partidos no se tocan.</p>'+
+  m.innerHTML='<div class="mi">🎾</div><b class="t">Nueva versión disponible</b><p>Tienes la <b>'+esc(nice(VERSION))+'</b> y ya está lista la <b>'+esc(nice(nueva))+'</b>.<br>Tus partidos no se tocan.</p>'+
     '<button class="btn" id="upd-now">Actualizar ahora</button><button class="btn sec" id="upd-later">Más tarde</button>';
   document.getElementById('upd-now').onclick=function(){cerrarModal();actualizar()};
   document.getElementById('upd-later').onclick=function(){skipV=nueva;cerrarModal()};

@@ -122,6 +122,16 @@ input,textarea,select{font-size:16px}
 .wk div{text-align:center;font-size:10px;color:var(--mut)}
 .wk u{display:flex;align-items:center;justify-content:center;height:34px;border-radius:9px;text-decoration:none;font-size:14px;font-weight:700;color:var(--ink);background:var(--line);margin-bottom:3px}
 .wk u.part{background:rgba(31,157,85,.35)}.wk u.ok{background:var(--acc);color:#fff}.wk u.now{border:2px solid var(--ink)}
+.hero{background:linear-gradient(135deg,#34c473,#127a40);color:#fff;border-radius:22px;padding:18px;margin:6px 0 12px}
+.hero .hi{font-size:26px;font-weight:700}
+.hero .hs{opacity:.92;font-size:15px;margin:2px 0 14px}
+.hero .btn{margin-top:10px;background:#fff;color:#127a40}
+.hero .btn.sec{background:rgba(255,255,255,.2);color:#fff;text-align:left}
+.hero .btn small{display:block;font-weight:400;font-size:12px;opacity:.9;margin-top:2px}
+.hero .btn:first-of-type{margin-top:0}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.hrow:first-of-type{border-top:0}
+.linkbtn{display:block;width:100%;border:0;background:none;color:var(--acc);font:600 15px inherit;padding:10px 0 2px;cursor:pointer;text-align:center}
 .hide{display:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .modal{position:fixed;left:50%;top:50%;width:min(340px,calc(100vw - 40px));transform:translate(-50%,-46%) scale(.96);background:var(--card);color:var(--ink);border-radius:22px;padding:24px 20px 18px;z-index:50;text-align:center;opacity:0;pointer-events:none;transition:.22s;box-shadow:0 20px 60px rgba(0,0,0,.25)}
@@ -143,13 +153,15 @@ input,textarea,select{font-size:16px}
 <div class="ov2" id="ov2"></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
 
-<section id="v-new"></section>
+<section id="v-home"></section>
+<section id="v-new" class="hide"></section>
 <section id="v-hist" class="hide"></section>
 <section id="v-rep" class="hide"></section>
 <section id="v-cfg" class="hide"></section>
 
 <nav>
-  <button data-v="new" class="on"><b>➕</b>Nuevo</button>
+  <button data-v="home" class="on"><b>🏠</b>Inicio</button>
+  <button data-v="new"><b>➕</b>Nuevo</button>
   <button data-v="hist"><b>📒</b>Historial</button>
   <button data-v="rep"><b>📊</b>Informes</button>
   <button data-v="cfg"><b>⚙️</b>Ajustes</button>
@@ -229,7 +241,7 @@ function init(){
 
 // ---------- vistas ----------
 function show(v){
-  ['new','hist','rep','cfg'].forEach(function(x){$('#v-'+x).classList.toggle('hide',x!==v)});
+  ['home','new','hist','rep','cfg'].forEach(function(x){$('#v-'+x).classList.toggle('hide',x!==v)});
   document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
   render();
 }
@@ -418,9 +430,10 @@ function save(){
   if(editRow){o.id=editRow} else {o.creado=new Date().toISOString()}
   var prev=editRow?rows.filter(function(x){return x.id===editRow})[0]:null; if(prev&&prev.creado)o.creado=prev.creado;
   $('#save').disabled=true; $('#save').textContent='Guardando…';
+  var wasEdit=!!editRow;
   dbPut(o).then(function(){
     editRow=null; f=blank(); resetWiz(); return load();
-  }).then(function(){ show('hist'); status('✅ Guardado en tu móvil','ok'); })
+  }).then(function(){ show(wasEdit?'hist':'home'); status('','');  toast('✅ Guardado en tu móvil'); })
   .catch(function(e){status('No se pudo guardar: '+esc(e&&e.message||e),'err'); $('#save').disabled=false;});
 }
 function doDelete(){
@@ -636,7 +649,7 @@ function renderCfg(){
   var m=$('#v-cfg'); m.onclick=function(e){var b=e.target.closest('[data-a]'); if(b) cfgAct(b.dataset.a,b.dataset.v)};
   $('#upd').onclick=function(){buscarVersion(true)}; $('#bk').onclick=exportar; $('#rf').onchange=importar;
 }
-var VERSION='v27';
+var VERSION='v28';
 // ---------- aviso de nueva versión ----------
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},2600)}
 function vnum(v){return parseInt(String(v).replace(/\D/g,''),10)||0}
@@ -696,8 +709,55 @@ function importar(ev){
   }).catch(function(e){status('Archivo no válido: '+esc(e.message),'err')});
 }
 
+function saludo(){var h=new Date().getHours();return h<6?'Buenas noches':h<13?'Buenos días':h<21?'Buenas tardes':'Buenas noches'}
+function hace(iso){var d=parseIso(iso),t=new Date();t=new Date(t.getFullYear(),t.getMonth(),t.getDate());var n=Math.round((t-d)/86400000);return isNaN(n)?'':n<=0?'hoy':n===1?'ayer':'hace '+n+' días'}
+function renderHome(){
+  var G=getGoal(), nowK=isoOf(weekStart(new Date()));
+  var cur=rows.filter(function(r){var d=parseIso(r.fecha);return !isNaN(d)&&isoOf(weekStart(d))===nowK}).length;
+  var g=rows.filter(function(r){return r.tipo!=='Entrenamiento'});
+  var w=g.filter(function(r){return r.resultado==='Victoria'}).length;
+  var pct=g.length?Math.round(100*w/g.length)+'%':'–';
+  var gs=g.slice().sort(function(a,b){return String(a.fecha).localeCompare(String(b.fecha))||((a.id||0)-(b.id||0))});
+  var cw=0; for(var q=gs.length-1;q>=0&&gs[q].resultado==='Victoria';q--) cw++;
+  var mesK=isoOf(new Date()).slice(0,7);
+  var mesN=rows.filter(function(r){return String(r.fecha).slice(0,7)===mesK}).length;
+  var l=lastRow();
+  var sub=l?('Tu última sesión fue '+hace(l.fecha)+'.'):'Registra tu primera sesión para empezar tu diario.';
+  var h='<div class="hero"><div class="hi">'+saludo()+' 👋</div><div class="hs">'+sub+'</div>'+
+    '<button class="btn" data-a="hnew">➕ Nueva sesión</button>'+
+    (l?'<button class="btn sec" data-a="hrep">⚡ Repetir el último<small>'+esc([l.tipo,l.pala,l.pista,l.duracion?l.duracion+' min':''].filter(Boolean).join(' · '))+'</small></button>':'')+'</div>';
+  if(!rows.length){
+    h+='<div class="card"><h3>🎾 Para empezar</h3><div class="sub" style="margin:0">Guarda las palas que usas en Ajustes y se podrán elegir con un toque al registrar cada sesión.</div><button class="linkbtn" data-a="hgo" data-v="cfg">Ir a Ajustes ›</button></div>';
+  } else {
+    var segs=''; for(var k=0;k<Math.max(G,cur);k++) segs+='<i class="'+(k<cur?'on':'')+'"></i>';
+    var msg=cur>=G?'🎉 ¡Objetivo de la semana cumplido!':(cur===0?'Todavía no has registrado nada esta semana.':'Te falta'+(G-cur===1?' 1 sesión':' '+(G-cur)+' sesiones')+' para tu objetivo.');
+    h+='<div class="card"><h3>🎯 Esta semana: '+cur+' de '+G+'</h3><div class="seg">'+segs+'</div><div class="sub" style="margin:0">'+msg+'</div></div>';
+    var tile=function(big,lab){return '<div class="kpi"><b>'+big+'</b><span>'+lab+'</span></div>'};
+    h+='<div class="kpis">'+tile(mesN,'este mes')+tile(pct,'victorias')+tile(cw?'🔥 '+cw:'0','racha')+'</div>';
+    var ult=rows.slice().sort(function(a,b){return String(b.fecha).localeCompare(String(a.fecha))||((b.id||0)-(a.id||0))}).slice(0,3);
+    h+='<div class="card"><h3>Últimas sesiones</h3>'+ult.map(function(r){
+      var t=r.tipo==='Entrenamiento';
+      var pill=t?'<span class="pill t">Entreno</span>':'<span class="pill'+(r.resultado==='Derrota'?' d':'')+'">'+esc(r.resultado||'')+'</span>';
+      return '<div class="hrow" data-a="hedit" data-v="'+r.row+'"><div><b>'+esc(fechaBonita(r.fecha))+'</b> · '+esc(r.pala)+'<br><small style="color:var(--mut)">'+esc(r.tipo)+' · '+esc(r.duracion)+' min'+(t&&r.lugar?' · '+esc(r.lugar):'')+(!t&&r.marcador?' · '+esc(r.marcador):'')+'</small></div>'+pill+'</div>'}).join('')+
+      '<button class="linkbtn" data-a="hgo" data-v="hist">Ver todo el historial ›</button></div>';
+    h+='<button class="btn sec" data-a="hgo" data-v="rep">📊 Ver informes</button>';
+  }
+  var el=$('#v-home'); el.innerHTML=h;
+  el.onclick=function(e){
+    var b=e.target.closest('[data-a]'); if(!b)return; var a=b.dataset.a,v=b.dataset.v;
+    if(a==='hnew'){editRow=null;f=blank();resetWiz();status('','');show('new');return}
+    if(a==='hrep'){editRow=null;act('repeat');show('new');return}
+    if(a==='hgo'){show(v);return}
+    if(a==='hedit'){
+      var r=rows.filter(function(x){return String(x.row)===String(v)})[0]; if(!r)return;
+      editRow=r.row; f=Object.assign(blank(),r,{trabajado:normTrab(r.trabajado),fecha:String(r.fecha).slice(0,10)});
+      ['duracion','control','potencia','comodidad','fisico'].forEach(function(k){f[k]=+f[k]||0});
+      resetWiz(); wiz.review=true; show('new');
+    }
+  };
+}
 function render(){
-  renderNew(); renderHist(); renderRep(); renderCfg();
+  renderHome(); renderNew(); renderHist(); renderRep(); renderCfg();
 }
 init();
 setTimeout(function(){buscarVersion(false)},1500);

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amigo invisible</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0f3d2e,#08241b);--ink:#fff;--soft:light-dark(#cfe5da,#a9c7b9);--red:#e0283f;--gold:#f5c542;--card:light-dark(#fff,#123527);--cink:light-dark(#10241c,#f1f7f3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2{font-family:"Bagel Fat One",system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+main{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+button,.btn{font:600 16px "Instrument Sans",sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:0;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.red{background:var(--red);color:#fff}.ghost{background:transparent;color:var(--ink);border:2px solid var(--soft)}
+.wa{background:#1f9d55;color:#fff}.copy{background:var(--gold);color:#2b1d00}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:center;margin-bottom:24px}
+.hero h1{font-size:clamp(36px,9vw,52px)}
+.hero p{color:var(--soft);margin:8px 0 0}
+.pill{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:4px 12px;font-weight:600;margin-top:12px}
+@media(max-width:420px){.hero{grid-template-columns:minmax(0,1fr) 100px}}
+</style>
+<header class="hero">
+  <div>
+    <h1>Amigo invisible</h1>
+    <p>Navidad en familia · 8 participantes</p>
+    <span class="pill">Regalo de 25 €</span>
+  </div>
+  <svg viewBox="0 0 120 120" aria-hidden="true">
+    <rect x="14" y="50" width="92" height="62" rx="6" fill="#e0283f"/>
+    <rect x="8" y="36" width="104" height="22" rx="5" fill="#c41d33"/>
+    <rect x="52" y="36" width="16" height="76" fill="#f5c542"/>
+    <path d="M60 36c-8-18-30-22-30-8 0 9 16 8 30 8zm0 0c8-18 30-22 30-8 0 9-16 8-30 8z" fill="none" stroke="#f5c542" stroke-width="7" stroke-linejoin="round"/>
+  </svg>
+</header>
+
+<style>
+.panel{background:var(--card);color:var(--cink);border-radius:20px;padding:20px}
+.panel h2{font-size:26px;margin-bottom:6px}
+.muted{opacity:.75;margin:0 0 16px}
+.list{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border-radius:14px;background:light-dark(#eef6f1,#0d2a1f)}
+.row b{flex:1 1 120px;font-size:17px}
+.row.sent b{text-decoration:line-through;opacity:.6}
+.row .btn,.row button{padding:8px 14px}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.names li{background:light-dark(#eef6f1,#0d2a1f);border-radius:999px;padding:6px 14px}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.note{font-size:14px;opacity:.75;margin-top:14px}
+</style>
+<section id="org" class="panel" hidden>
+  <div id="pre">
+    <h2>Haz el sorteo</h2>
+    <p class="muted">Nadie se toca a sí mismo. Tú tampoco verás el resultado: cada uno lo descubre en su propio enlace.</p>
+    <ul class="names" id="names"></ul>
+    <button class="red" id="draw">Sortear</button>
+  </div>
+  <div id="post" hidden>
+    <h2>Envía los enlaces</h2>
+    <p class="muted">Manda a cada persona solo su enlace. Táchalo cuando lo hayas enviado.</p>
+    <ul class="list" id="links"></ul>
+    <div class="actions"><button class="ghost" id="redo" style="color:inherit">Repetir sorteo</button></div>
+    <p class="note" id="redoWarn" hidden>Si repites el sorteo, los enlaces que ya hayas enviado dejan de valer: tendrías que mandar todos otra vez.</p>
+  </div>
+</section>
+
+<style>
+.reveal{text-align:center;padding-top:8px}
+.reveal h2{font-size:clamp(28px,7vw,40px);margin-bottom:8px}
+.gift{background:none;border:0;padding:0;margin:24px auto;display:block;width:min(260px,70vw)}
+.gift svg{width:100%;transition:transform .3s}
+.gift:hover svg{transform:rotate(-3deg) scale(1.03)}
+.lid{transition:transform .6s;transform-origin:60px 40px}
+.open .lid{transform:translateY(-40px) rotate(-18deg)}
+.result{font-family:"Bagel Fat One",sans-serif;font-size:clamp(40px,12vw,64px);color:var(--gold);line-height:1.05;margin:6px 0 10px;animation:pop .5s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.tip{color:var(--soft)}
+.err{background:var(--card);color:var(--cink);border-radius:20px;padding:20px}
+</style>
+<section id="rev" class="reveal" hidden>
+  <h2 id="hello"></h2>
+  <p class="tip" id="tapTip">Toca el regalo para descubrir a quién le haces el regalo.</p>
+  <button class="gift" id="gift" aria-label="Abrir el regalo">
+    <svg viewBox="0 0 120 130" aria-hidden="true">
+      <rect x="14" y="58" width="92" height="66" rx="6" fill="#e0283f"/>
+      <rect x="52" y="58" width="16" height="66" fill="#f5c542"/>
+      <g class="lid">
+        <rect x="8" y="40" width="104" height="22" rx="5" fill="#c41d33"/>
+        <rect x="52" y="40" width="16" height="22" fill="#f5c542"/>
+        <path d="M60 40c-8-18-30-22-30-8 0 9 16 8 30 8zm0 0c8-18 30-22 30-8 0 9-16 8-30 8z" fill="none" stroke="#f5c542" stroke-width="7" stroke-linejoin="round"/>
+      </g>
+    </svg>
+  </button>
+  <div id="res" hidden>
+    <p class="tip">Te toca regalar a…</p>
+    <p class="result" id="who"></p>
+    <p class="tip">Presupuesto: 25 €. ¡Que no se entere nadie!</p>
+  </div>
+</section>
+<section id="home" class="err" hidden>
+  <h2>¡Hola!</h2>
+  <p>Para saber a quién te toca regalar, abre el enlace personal que te ha mandado Santi por WhatsApp.</p>
+</section>
+<section id="bad" class="err" hidden>
+  <h2>Este enlace no es válido</h2>
+  <p>Pide a Santi que te vuelva a mandar tu enlace.</p>
+</section>
+
+</main>
+<script>
+{
+const NAMES=["Santi","Rebeca","José","Blanca","Jorge","Abuela Lola","Lolita","Moncho"];
+const BASE=location.origin+location.pathname;
+const N=NAMES.length,K=7919,A=104729,KEY="ai-sorteo-v1";
+const $=i=>document.getElementById(i);
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const enc=(g,r)=>{const s=1+Math.floor(Math.random()*9000);return "r"+((s*64+g*8+r)*K+A).toString(36)};
+const dec=c=>{if(!/^r[0-9a-z]+$/.test(c))return null;const n=parseInt(c.slice(1),36)-A;if(n<=0||n%K)return null;const v=n/K,g=(v>>3)&7,r=v&7;if(g>=N||r>=N||g===r)return null;return{g,r}};
+const derange=()=>{let p;do{p=[...Array(N).keys()];for(let i=N-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}}while(p.some((v,i)=>v===i));return p};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const save=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+let state=load()||{};
+const link=c=>BASE+"#"+c;
+function renderOrg(){
+  $("org").hidden=false;
+  $("names").innerHTML=NAMES.map(n=>`<li>${esc(n)}</li>`).join("");
+  const has=!!state.codes;
+  $("pre").hidden=has;$("post").hidden=!has;
+  if(!has)return;
+  const sent=state.sent||[];
+  $("links").innerHTML=NAMES.map((n,i)=>{
+    const u=link(state.codes[i]);
+    const msg=`¡Hola ${n}! Ya está hecho el sorteo del amigo invisible (regalo de 25 €). Abre este enlace para descubrir a quién te toca regalar: ${u}`;
+    return `<li class="row${sent[i]?" sent":""}"><b>${esc(n)}</b>
+      <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" data-i="${i}">WhatsApp</a>
+      <button class="copy" data-c="${i}">Copiar</button>
+      <button class="ghost" style="color:inherit" data-s="${i}">${sent[i]?"Desmarcar":"Enviado"}</button></li>`}).join("");
+}
+function renderRev(code){
+  const d=dec(code);
+  if(!d){$("bad").hidden=false;return}
+  $("rev").hidden=false;
+  $("hello").textContent=`¡Hola, ${NAMES[d.g]}!`;
+  $("gift").addEventListener("click",()=>{
+    $("gift").classList.add("open");$("tapTip").hidden=true;
+    $("who").textContent=NAMES[d.r];
+    setTimeout(()=>{$("res").hidden=false},350);
+  });
+}
+const code=location.hash.slice(1);
+if(code==="organizar")renderOrg();else if(code)renderRev(code);else $("home").hidden=false;
+$("draw").addEventListener("click",()=>{const p=derange();state={codes:p.map((r,g)=>enc(g,r)),sent:[]};save(state);renderOrg()});
+$("redo").addEventListener("click",()=>{
+  const w=$("redoWarn");
+  if(w.hidden){w.hidden=false;$("redo").textContent="Sí, repetir sorteo";return}
+  w.hidden=true;$("redo").textContent="Repetir sorteo";state={};save(state);renderOrg();
+});
+$("links").addEventListener("click",async e=>{
+  const t=e.target.closest("[data-c],[data-s],[data-i]");if(!t)return;
+  if(t.dataset.c!==undefined){
+    const i=+t.dataset.c;
+    try{await navigator.clipboard.writeText(link(state.codes[i]));t.textContent="¡Copiado!"}catch(err){t.textContent="No se pudo copiar"}
+    setTimeout(()=>{t.textContent="Copiar"},1500);return;
+  }
+  const i=+(t.dataset.s??t.dataset.i);
+  state.sent=state.sent||[];
+  state.sent[i]=t.dataset.s!==undefined?!state.sent[i]:true;
+  save(state);if(t.dataset.s!==undefined)renderOrg();else setTimeout(renderOrg,300);
+});
+addEventListener("hashchange",()=>location.reload());
+}
+</script>
+</body>
+</html>
